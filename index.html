@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ching Tok</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:Arial,Helvetica,sans-serif;
+}
+
+html,body{
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#000;
+  color:white;
+}
+
+#app{
+  width:100%;
+  height:100%;
+  position:relative;
+  background:#000;
+}
+
+/* VIDEO FEED */
+
+#feed{
+  width:100%;
+  height:100%;
+  overflow-y:auto;
+  scroll-snap-type:y mandatory;
+  scrollbar-width:none;
+}
+
+#feed::-webkit-scrollbar{
+  display:none;
+}
+
+.video-card{
+  width:100%;
+  height:100vh;
+  position:relative;
+  scroll-snap-align:start;
+  background:#111;
+  overflow:hidden;
+}
+
+.video-card video{
+  position:absolute;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  background:#111;
+}
+
+.video-card .shade{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(0,0,0,.35),
+      transparent 20%,
+      transparent 60%,
+      rgba(0,0,0,.75)
+    );
+}
+
+/* TOP */
+
+.top{
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:75px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:5;
+  background:linear-gradient(
+    rgba(0,0,0,.45),
+    transparent
+  );
+}
+
+.logo{
+  position:absolute;
+  left:16px;
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:-1px;
+}
+
+.logo span{
+  color:#ffde00;
+}
+
+.tabs{
+  display:flex;
+  gap:25px;
+  font-weight:bold;
+}
+
+.tab{
+  opacity:.65;
+}
+
+.tab.active{
+  opacity:1;
+  border-bottom:3px solid white;
+  padding-bottom:7px;
+}
+
+/* RIGHT BUTTONS */
+
+.actions{
+  position:absolute;
+  right:12px;
+  bottom:115px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:18px;
+  z-index:4;
+}
+
+.action{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.action button{
+  width:52px;
+  height:52px;
+  border:none;
+  border-radius:50%;
+  background:rgba(20,20,20,.65);
+  color:white;
+  font-size:26px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  backdrop-filter:blur(5px);
+}
+
+.action button:active{
+  transform:scale(.9);
+}
+
+.like.active button{
+  color:#ff3b6b;
+}
+
+.avatar{
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  border:2px solid white;
+  object-fit:cover;
+  background:#333;
+}
+
+/* INFO */
+
+.info{
+  position:absolute;
+  left:14px;
+  right:85px;
+  bottom:80px;
+  z-index:4;
+}
+
+.username{
+  font-size:17px;
+  font-weight:900;
+  margin-bottom:9px;
+}
+
+.caption{
+  font-size:15px;
+  line-height:20px;
+  margin-bottom:10px;
+}
+
+.audio{
+  font-size:13px;
+  font-weight:bold;
+}
+
+/* NAVIGATION */
+
+.bottom-nav{
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  height:64px;
+  background:rgba(0,0,0,.9);
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  z-index:10;
+  border-top:1px solid rgba(255,255,255,.1);
+}
+
+.nav-btn{
+  border:none;
+  background:none;
+  color:#aaa;
+  font-size:11px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+}
+
+.nav-btn b{
+  font-size:22px;
+}
+
+.nav-btn.active{
+  color:white;
+}
+
+.create-btn{
+  width:50px;
+  height:34px;
+  border-radius:10px;
+  border:2px solid white;
+  background:linear-gradient(
+    90deg,
+    #ffde00,
+    #ff7b00
+  );
+  color:#000;
+  font-size:25px;
+  font-weight:bold;
+}
+
+/* MODALS */
+
+.modal{
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,.7);
+  backdrop-filter:blur(8px);
+  z-index:30;
+  display:none;
+  align-items:flex-end;
+}
+
+.modal.show{
+  display:flex;
+}
+
+.panel{
+  width:100%;
+  max-height:85%;
+  background:#151515;
+  border-radius:25px 25px 0 0;
+  padding:20px;
+  overflow:auto;
+}
+
+.panel h2{
+  text-align:center;
+  margin-bottom:18px;
+}
+
+.close{
+  position:absolute;
+  right:18px;
+  top:15px;
+  background:none;
+  border:none;
+  color:white;
+  font-size:28px;
+}
+
+/* COMMENTS */
+
+.comment{
+  padding:12px 0;
+  border-bottom:1px solid #333;
+}
+
+.comment strong{
+  margin-right:7px;
+}
+
+.comment-input{
+  display:flex;
+  gap:8px;
+  margin-top:15px;
+}
+
+.comment-input input{
+  flex:1;
+  padding:13px;
+  border:none;
+  border-radius:20px;
+  background:#292929;
+  color:white;
+}
+
+.comment-input button{
+  border:none;
+  border-radius:20px;
+  padding:0 18px;
+  background:#ffde00;
+  font-weight:bold;
+}
+
+/* CREATE */
+
+.upload-box{
+  border:2px dashed #555;
+  border-radius:18px;
+  padding:35px 15px;
+  text-align:center;
+  margin-bottom:15px;
+}
+
+.upload-box input{
+  margin-top:15px;
+  max-width:100%;
+}
+
+input[type=text]{
+  width:100%;
+  background:#252525;
+  color:white;
+  border:none;
+  border-radius:10px;
+  padding:14px;
+  margin-top:10px;
+}
+
+.primary{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  background:#ffde00;
+  color:#000;
+  font-size:16px;
+  font-weight:900;
+  margin-top:15px;
+}
+
+/* PROFILE */
+
+.profile-head{
+  text-align:center;
+}
+
+.profile-pic{
+  width:90px;
+  height:90px;
+  border-radius:50%;
+  object-fit:cover;
+  border:3px solid #ffde00;
+}
+
+.stats{
+  display:flex;
+  justify-content:center;
+  gap:30px;
+  margin:18px 0;
+}
+
+.stat{
+  display:flex;
+  flex-direction:column;
+  text-align:center;
+}
+
+.stat b{
+  font-size:19px;
+}
+
+.edit{
+  background:#333;
+  color:white;
+  border:none;
+  border-radius:8px;
+  padding:9px 30px;
+  font-weight:bold;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:3px;
+  margin-top:20px;
+}
+
+.grid video{
+  width:100%;
+  aspect-ratio:9/14;
+  object-fit:cover;
+}
+
+/* SEARCH */
+
+.search-screen{
+  position:absolute;
+  inset:0;
+  background:#090909;
+  z-index:20;
+  display:none;
+  padding:65px 15px;
+  overflow:auto;
+}
+
+.search-screen.show{
+  display:block;
+}
+
+.searchbar{
+  width:100%;
+  background:#222;
+  border:none;
+  color:white;
+  padding:15px;
+  border-radius:12px;
+  font-size:16px;
+}
+
+.search-result{
+  padding:16px 5px;
+  border-bottom:1px solid #333;
+}
+
+/* EMPTY */
+
+.empty{
+  text-align:center;
+  padding:50px 20px;
+  color:#aaa;
+}
+
+/* DESKTOP */
+
+@media(min-width:700px){
+  #app{
+    max-width:430px;
+    margin:auto;
+    box-shadow:0 0 50px #000;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+
+  <main id="feed"></main>
+
+  <!-- SEARCH -->
+
+  <section class="search-screen" id="searchScreen">
+    <input
+      class="searchbar"
+      id="searchInput"
+      placeholder="Search Ching Tok..."
+      oninput="searchUsers()"
+    >
+
+    <div id="searchResults"></div>
+  </section>
+
+  <!-- COMMENTS -->
+
+  <div class="modal" id="commentsModal">
+    <div class="panel">
+      <button class="close" onclick="closeModal('commentsModal')">×</button>
+      <h2>Comments</h2>
+
+      <div id="commentsList"></div>
+
+      <div class="comment-input">
+        <input
+          id="commentInput"
+          placeholder="Add a comment..."
+        >
+        <button onclick="addComment()">Post</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE -->
+
+  <div class="modal" id="createModal">
+    <div class="panel">
+      <button class="close" onclick="closeModal('createModal')">×</button>
+
+      <h2>Create a Ching</h2>
+
+      <div class="upload-box">
+        <b>Choose a video</b>
+        <br>
+        <small>Your video stays on this device.</small>
+        <br>
+        <input
+          type="file"
+          id="videoFile"
+          accept="video/*"
+        >
+      </div>
+
+      <input
+        type="text"
+        id="newCaption"
+        placeholder="Write a caption..."
+      >
+
+      <button
+        class="primary"
+        onclick="createVideo()"
+      >
+        POST TO CHING TOK
+      </button>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+
+  <div class="modal" id="profileModal">
+    <div class="panel">
+
+      <button
+        class="close"
+        onclick="closeModal('profileModal')"
+      >×</button>
+
+      <div class="profile-head">
+
+        <img
+          class="profile-pic"
+          id="profilePic"
+          src=""
+        >
+
+        <h2 id="profileName">@chinguser</h2>
+
+        <p id="profileBio">
+          Welcome to my Ching Tok 😂
+        </p>
+
+        <div class="stats">
+          <div class="stat">
+            <b id="followingCount">0</b>
+            <span>Following</span>
+          </div>
+
+          <div class="stat">
+            <b id="followersCount">0</b>
+            <span>Followers</span>
+          </div>
+
+          <div class="stat">
+            <b id="likesCount">0</b>
+            <span>Likes</span>
+          </div>
+        </div>
+
+        <button class="edit" onclick="editProfile()">
+          Edit Profile
+        </button>
+
+      </div>
+
+      <div class="grid" id="profileGrid"></div>
+
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+
+  <nav class="bottom-nav">
+
+    <button
+      class="nav-btn active"
+      onclick="goHome()"
+    >
+      <b>⌂</b>
+      Home
+    </button>
+
+    <button
+      class="nav-btn"
+      onclick="openSearch()"
+    >
+      <b>⌕</b>
+      Discover
+    </button>
+
+    <button
+      class="nav-btn"
+      onclick="openModal('createModal')"
+    >
+      <span class="create-btn">+</span>
+      Create
+    </button>
+
+    <button
+      class="nav-btn"
+      onclick="showInbox()"
+    >
+      <b>✉</b>
+      Inbox
+    </button>
+
+    <button
+      class="nav-btn"
+      onclick="openProfile()"
+    >
+      <b>♙</b>
+      Profile
+    </button>
+
+  </nav>
+
+</div>
+
+<script>
+
+/* =========================
+   CHING TOK DATA
+========================= */
+
+let profile = JSON.parse(
+  localStorage.getItem("chingProfile")
+) || {
+  username:"chinguser",
+  bio:"Welcome to my Ching Tok 😂",
+  avatar:""
+};
+
+let posts = JSON.parse(
+  localStorage.getItem("chingPosts")
+) || [];
+
+let comments = JSON.parse(
+  localStorage.getItem("chingComments")
+) || {};
+
+let currentPost = null;
+
+
+/* =========================
+   SAMPLE VIDEOS
+========================= */
+
+const demoVideos = [
+  {
+    id:"demo1",
+    user:"@ChingMaster",
+    caption:"WELCOME TO CHING TOK 😂",
+    audio:"Original Ching Audio",
+    likes:1240,
+    src:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+  },
+  {
+    id:"demo2",
+    user:"@BroWhat",
+    caption:"Bro thought he could escape 💀",
+    audio:"Original Ching Audio",
+    likes:892,
+    src:"https://www.w3schools.com/html/mov_bbb.mp4"
+  }
+];
+
+
+/* =========================
+   FEED
+========================= */
+
+function getAllPosts(){
+
+  return [
+    ...demoVideos,
+    ...posts
+  ];
+
+}
+
+function renderFeed(){
+
+  const feed =
+    document.getElementById("feed");
+
+  feed.innerHTML="";
+
+  getAllPosts().forEach(post=>{
+
+    const card =
+      document.createElement("article");
+
+    card.className="video-card";
+
+    card.innerHTML=`
+
+      <video
+        src="${post.src}"
+        loop
+        muted
+        playsinline
+        onclick="toggleVideo(this)"
+      ></video>
+
+      <div class="shade"></div>
+
+      <div class="top">
+
+        <div class="logo">
+          Ching <span>Tok</span>
+        </div>
+
+        <div class="tabs">
+          <div class="tab">Following</div>
+          <div class="tab active">For You</div>
+        </div>
+
+      </div>
+
+      <div class="actions">
+
+        <div class="action">
+
+          <img
+            class="avatar"
+            src="${profile.avatar || makeAvatar(post.user)}"
+          >
+
+          <span>+</span>
+
+        </div>
+
+        <div class="action like">
+
+          <button
+            onclick="likePost(event,'${post.id}',this)"
+          >
+            ♡
+          </button>
+
+          <span>${post.likes || 0}</span>
+
+        </div>
+
+        <div class="action">
+
+          <button
+            onclick="openComments(event,'${post.id}')"
+          >
+            💬
+          </button>
+
+          <span>Comments</span>
+
+        </div>
+
+        <div class="action">
+
+          <button
+            onclick="sharePost(event)"
+          >
+            ↗
+          </button>
+
+          <span>Share</span>
+
+        </div>
+
+      </div>
+
+      <div class="info">
+
+        <div class="username">
+          ${post.user}
+        </div>
+
+        <div class="caption">
+          ${escapeHTML(post.caption || "")}
+        </div>
+
+        <div class="audio">
+          ♪ ${post.audio || "Original Ching Audio"}
+        </div>
+
+      </div>
+    `;
+
+    feed.appendChild(card);
+
+  });
+
+  setupVideos();
+
+}
+
+
+/* =========================
+   VIDEO AUTO PLAY
+========================= */
+
+function setupVideos(){
+
+  const videos =
+    document.querySelectorAll(".video-card video");
+
+  const observer =
+    new IntersectionObserver(entries=>{
+
+      entries.forEach(entry=>{
+
+        const video =
+          entry.target;
+
+        if(entry.isIntersecting){
+
+          video.play().catch(()=>{});
+
+        }else{
+
+          video.pause();
+
+        }
+
+      });
+
+    },{
+      threshold:.7
+    });
+
+  videos.forEach(v=>observer.observe(v));
+
+}
+
+function toggleVideo(video){
+
+  if(video.paused)
+    video.play();
+  else
+    video.pause();
+
+}
+
+
+/* =========================
+   LIKES
+========================= */
+
+function likePost(e,id,button){
+
+  e.stopPropagation();
+
+  const post =
+    getAllPosts().find(p=>p.id===id);
+
+  if(!post)return;
+
+  post.likes =
+    (post.likes || 0)+1;
+
+  button.parentElement
+    .classList.add("active");
+
+  if(!id.startsWith("demo")){
+
+    const index =
+      posts.findIndex(p=>p.id===id);
+
+    if(index>=0){
+
+      posts[index]=post;
+
+      savePosts();
+
+    }
+
+  }
+
+  button.nextElementSibling.textContent =
+    post.likes;
+
+}
+
+
+/* =========================
+   COMMENTS
+========================= */
+
+function openComments(e,id){
+
+  e.stopPropagation();
+
+  currentPost=id;
+
+  renderComments();
+
+  openModal("commentsModal");
+
+}
+
+function renderComments(){
+
+  const list =
+    document.getElementById("commentsList");
+
+  const data =
+    comments[currentPost] || [];
+
+  if(!data.length){
+
+    list.innerHTML=
+      `<div class="empty">
+        No comments yet 😂
+      </div>`;
+
+    return;
+
+  }
+
+  list.innerHTML =
+    data.map(c=>`
+
+      <div class="comment">
+        <strong>${c.user}</strong>
+        ${escapeHTML(c.text)}
+      </div>
+
+    `).join("");
+
+}
+
+function addComment(){
+
+  const input =
+    document.getElementById("commentInput");
+
+  const text =
+    input.value.trim();
+
+  if(!text)return;
+
+  if(!comments[currentPost])
+    comments[currentPost]=[];
+
+  comments[currentPost].push({
+    user:"@"+profile.username,
+    text
+  });
+
+  localStorage.setItem(
+    "chingComments",
+    JSON.stringify(comments)
+  );
+
+  input.value="";
+
+  renderComments();
+
+}
+
+
+/* =========================
+   CREATE VIDEO
+========================= */
+
+function createVideo(){
+
+  const file =
+    document.getElementById("videoFile").files[0];
+
+  const caption =
+    document.getElementById("newCaption").value;
+
+  if(!file){
+
+    alert("Choose a video first!");
+
+    return;
+
+  }
+
+  const url =
+    URL.createObjectURL(file);
+
+  const post={
+
+    id:"post_"+Date.now(),
+
+    user:"@"+profile.username,
+
+    caption:caption || "My new Ching 😂",
+
+    audio:"Original Ching Audio",
+
+    likes:0,
+
+    src:url
+
+  };
+
+  posts.unshift(post);
+
+  savePosts();
+
+  closeModal("createModal");
+
+  document.getElementById("videoFile").value="";
+
+  document.getElementById("newCaption").value="";
+
+  renderFeed();
+
+}
+
+
+/* =========================
+   PROFILE
+========================= */
+
+function openProfile(){
+
+  document.getElementById("profileName")
+    .textContent="@"+profile.username;
+
+  document.getElementById("profileBio")
+    .textContent=profile.bio;
+
+  document.getElementById("profilePic")
+    .src=
+      profile.avatar ||
+      makeAvatar("@"+profile.username);
+
+  document.getElementById("followersCount")
+    .textContent="0";
+
+  document.getElementById("followingCount")
+    .textContent="0";
+
+  document.getElementById("likesCount")
+    .textContent=
+      posts.reduce(
+        (sum,p)=>sum+(p.likes||0),0
+      );
+
+  const grid =
+    document.getElementById("profileGrid");
+
+  grid.innerHTML="";
+
+  posts.forEach(post=>{
+
+    const v =
+      document.createElement("video");
+
+    v.src=post.src;
+
+    v.muted=true;
+
+    v.playsInline=true;
+
+    grid.appendChild(v);
+
+  });
+
+  openModal("profileModal");
+
+}
+
+function editProfile(){
+
+  const name =
+    prompt(
+      "Choose your Ching Tok username:",
+      profile.username
+    );
+
+  if(name){
+
+    profile.username =
+      name.replace(/^@/,"");
+
+  }
+
+  const bio =
+    prompt(
+      "Write your bio:",
+      profile.bio
+    );
+
+  if(bio!==null)
+    profile.bio=bio;
+
+  localStorage.setItem(
+    "chingProfile",
+    JSON.stringify(profile)
+  );
+
+  openProfile();
+
+}
+
+
+/* =========================
+   SEARCH
+========================= */
+
+function openSearch(){
+
+  document.getElementById("searchScreen")
+    .classList.add("show");
+
+  document.getElementById("searchInput")
+    .focus();
+
+}
+
+function searchUsers(){
+
+  const q =
+    document.getElementById("searchInput")
+      .value
+      .toLowerCase();
+
+  const results =
+    document.getElementById("searchResults");
+
+  const users =
+    [...new Set(
+      getAllPosts().map(p=>p.user)
+    )];
+
+  const filtered =
+    users.filter(u=>
+      u.toLowerCase().includes(q)
+    );
+
+  results.innerHTML =
+    filtered.map(u=>`
+
+      <div class="search-result">
+        👤 ${u}
+      </div>
+
+    `).join("");
+
+}
+
+
+/* =========================
+   SHARE
+========================= */
+
+function sharePost(e){
+
+  e.stopPropagation();
+
+  if(navigator.share){
+
+    navigator.share({
+      title:"Ching Tok",
+      text:"Check out this Ching Tok 😂"
+    });
+
+  }else{
+
+    navigator.clipboard?.writeText(
+      "Check out this Ching Tok 😂"
+    );
+
+    alert("Ching copied to clipboard 😂");
+
+  }
+
+}
+
+
+/* =========================
+   INBOX
+========================= */
+
+function showInbox(){
+
+  alert(
+    "📥 Ching Tok Inbox\n\n" +
+    "No new Chings 😂"
+  );
+
+}
+
+
+/* =========================
+   HOME
+========================= */
+
+function goHome(){
+
+  document.getElementById("searchScreen")
+    .classList.remove("show");
+
+  document.getElementById("feed")
+    .scrollTo({
+      top:0,
+      behavior:"smooth"
+    });
+
+}
+
+
+/* =========================
+   MODALS
+========================= */
+
+function openModal(id){
+
+  document
+    .getElementById(id)
+    .classList.add("show");
+
+}
+
+function closeModal(id){
+
+  document
+    .getElementById(id)
+    .classList.remove("show");
+
+}
+
+
+/* =========================
+   HELPERS
+========================= */
+
+function savePosts(){
+
+  localStorage.setItem(
+    "chingPosts",
+    JSON.stringify(posts)
+  );
+
+}
+
+function escapeHTML(str){
+
+  return String(str)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+
+}
+
+function makeAvatar(text){
+
+  const letter =
+    text.replace("@","")
+      .charAt(0)
+      .toUpperCase() || "C";
+
+  const svg=`
+
+  <svg xmlns="http://www.w3.org/2000/svg"
+       width="100"
+       height="100">
+
+    <rect width="100"
+          height="100"
+          rx="50"
+          fill="#333"/>
+
+    <text x="50"
+          y="63"
+          text-anchor="middle"
+          font-size="45"
+          fill="#ffde00"
+          font-family="Arial"
+          font-weight="bold">
+      ${letter}
+    </text>
+
+  </svg>
+
+  `;
+
+  return "data:image/svg+xml,"+
+    encodeURIComponent(svg);
+
+}
+
+
+/* =========================
+   START
+========================= */
+
+renderFeed();
+
+</script>
+
+</body>
+</html>
